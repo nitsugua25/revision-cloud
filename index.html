@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructures centralisées – Révisions</title>
+<meta name="description" content="Flashcards et quiz pour réviser l'examen d'Infrastructures centralisées (Cloud, sécurité, virtualisation, Terraform).">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --surface-2:#eef1f5; --text:#16191f; --muted:#5b6470;
+  --line:#dde2e9; --accent:#2f5bd3; --accent-soft:#e6ecfb; --ok:#1f8a4c; --ok-soft:#e3f4ea;
+  --bad:#c4362c; --bad-soft:#fbe7e5; --warn:#a86a00; --radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1115; --surface:#181b21; --surface-2:#20242c; --text:#e8eaee; --muted:#9aa3af;
+  --line:#2b3039; --accent:#7c9cff; --accent-soft:#1f2740; --ok:#4cc38a; --ok-soft:#163023;
+  --bad:#ff7a6e; --bad-soft:#3a1d1b; --warn:#e3a33b; --shadow:0 1px 2px rgba(0,0,0,.4);}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:1.25rem;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font-size:.8rem;font-weight:500;color:var(--muted)}
+.tabs{display:flex;background:var(--surface-2);border-radius:999px;padding:4px;gap:2px}
+.tabs button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font-weight:600;font-size:.9rem;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+select,.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font:inherit;font-size:.9rem;color:var(--text)}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+.spacer{flex:1}
+.progress{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.progress>i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.q{font-size:1.1rem;font-weight:600;margin:10px 0 16px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:11px 13px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .l{background:var(--accent);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .l{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .l{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.match{display:grid;gap:10px}
+.match .row{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px}
+.match .row.right{border-color:var(--ok);background:var(--ok-soft)}
+.match .row.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.match .fix{grid-column:1/-1;font-size:.85rem;color:var(--muted)}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:11px;background:var(--surface-2);font-size:.95rem}
+.feedback b.good{color:var(--ok)} .feedback b.bad{color:var(--bad)}
+.feedback .src{display:block;margin-top:6px;font-size:.8rem;color:var(--muted)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.hint{font-size:.8rem;color:var(--muted);text-align:center;margin-top:14px}
+kbd{font:inherit;font-size:.75rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface)}
+/* flashcards */
+.flip{perspective:1400px;cursor:pointer;min-height:340px}
+.flip-inner{position:relative;width:100%;min-height:340px;transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;overflow:auto}
+.face.back{transform:rotateY(180deg)}
+.face .body{flex:1;display:flex;flex-direction:column;justify-content:center}
+.face .q{margin:6px 0 10px}
+.face ul{margin:6px 0 0;padding-left:0;list-style:none;font-size:.93rem;color:var(--muted)}
+.face li{margin:3px 0}
+.answer{font-size:1.15rem;font-weight:700;color:var(--ok);margin:6px 0 10px}
+.face .ex{font-size:.95rem}
+.face .src{font-size:.8rem;color:var(--muted);margin-top:10px}
+.tap{font-size:.8rem;color:var(--muted);text-align:right}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--surface-2);border-radius:11px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.5rem}
+.stat span{font-size:.8rem;color:var(--muted)}
+.list{display:grid;gap:10px}
+.list .card{padding:16px 18px}
+.list .q{font-size:1rem;margin:6px 0 8px}
+.list .answer{font-size:1rem;margin:4px 0}
+.list .ex{font-size:.9rem;color:var(--muted)}
+.center{text-align:center}
+@media (max-width:560px){.match .row{grid-template-columns:1fr}.card{padding:17px}.flip,.flip-inner{min-height:380px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>☁️ Infrastructures centralisées<small>Révisions pour l'examen : 25 questions du quiz et fiches de notions</small></h1>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-mode="cards" aria-selected="true">Flashcards</button>
+      <button role="tab" data-mode="quiz" aria-selected="false">Quiz</button>
+      <button role="tab" data-mode="list" aria-selected="false">Corrigé</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+</div>
+<script src="data.js"></script>
+<script>
+(() => {
+const D = window.QUIZ;
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem('infra:'+k)) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('infra:'+k, JSON.stringify(v)); } catch {} }
+};
+
+// ---- Build card decks ----
+const qCards = D.questions.map(q => {
+  let back;
+  if (q.type === 'match') back = { answer: q.answer.join(' · '), ex: q.explain };
+  else back = { answer: q.answer.map(l => l + '. ' + q.options.find(o => o[0]===l)[1]).join('<br>'), ex: q.explain, raw:true };
+  return { key:'q'+q.id, theme:q.theme, label:'Question '+q.id, front:q.q,
+    opts: q.type==='match' ? q.items.map(i => i[0]+') '+i[1]) : q.options.map(o => o[0]+'. '+o[1]),
+    ...back, src:q.source };
+});
+const cCards = D.concepts.map((c,i) => ({ key:'c'+i, theme:c[0], label:'Notion', front:c[1], answer:c[2], ex:'', src:'' }));
+
+let mode = 'cards';
+const tabs = document.querySelectorAll('.tabs button');
+tabs.forEach(b => b.onclick = () => { mode = b.dataset.mode; tabs.forEach(t => t.setAttribute('aria-selected', t===b)); render(); });
+
+function render(){ ({cards:renderCards, quiz:renderQuiz, list:renderList})[mode](); }
+
+// ================= FLASHCARDS =================
+let fc = null;
+function newDeck(){
+  const deckSel = store.get('deck','questions');
+  const onlyReview = store.get('onlyReview', false);
+  let cards = deckSel==='questions' ? qCards : deckSel==='concepts' ? cCards : qCards.concat(cCards);
+  const known = store.get('known', {});
+  if (onlyReview) cards = cards.filter(c => !known[c.key]);
+  fc = { cards: store.get('shuffle', true) ? shuffle(cards) : cards, i:0, flipped:false, deckSel, onlyReview };
+}
+function renderCards(){
+  if (!fc) newDeck();
+  const known = store.get('known', {});
+  const app = $('#app');
+  const total = fc.cards.length;
+  const toolbar = `
+    <div class="toolbar">
+      <select id="deck" aria-label="Paquet">
+        <option value="questions"${fc.deckSel==='questions'?' selected':''}>Les 25 questions de l'examen</option>
+        <option value="concepts"${fc.deckSel==='concepts'?' selected':''}>Notions clés du cours (${cCards.length})</option>
+        <option value="all"${fc.deckSel==='all'?' selected':''}>Tout (${qCards.length+cCards.length})</option>
+      </select>
+      <label class="btn"><input type="checkbox" id="onlyReview"${fc.onlyReview?' checked':''}> Seulement « à revoir »</label>
+      <span class="spacer"></span>
+      <button class="btn" id="reshuffle" title="Mélanger">🔀 Mélanger</button>
+      <button class="btn" id="reset" title="Effacer la progression">↺ Réinitialiser</button>
+    </div>`;
+  if (!total || fc.i >= total){
+    const deckAll = fc.deckSel==='questions' ? qCards : fc.deckSel==='concepts' ? cCards : qCards.concat(cCards);
+    const k = deckAll.filter(c => known[c.key]).length;
+    app.innerHTML = toolbar + `<div class="card center">
+      <h2 style="margin-top:0">${total ? 'Paquet terminé 🎉' : 'Rien à revoir ici 🎉'}</h2>
+      <div class="stats"><div class="stat"><b>${k}</b><span>maîtrisées</span></div>
+      <div class="stat"><b>${deckAll.length-k}</b><span>à revoir</span></div>
+      <div class="stat"><b>${Math.round(100*k/deckAll.length)}%</b><span>du paquet</span></div></div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn" id="again">Recommencer tout</button>
+        <button class="btn primary" id="review"${deckAll.length-k?'':' disabled'}>Revoir les cartes ratées</button>
+      </div></div>`;
+    bindToolbar();
+    $('#again').onclick = () => { store.set('onlyReview', false); newDeck(); render(); };
+    $('#review').onclick = () => { store.set('onlyReview', true); newDeck(); render(); };
+    return;
+  }
+  const c = fc.cards[fc.i];
+  const doneKnown = fc.cards.filter(x => known[x.key]).length;
+  app.innerHTML = toolbar + `
+    <div class="meta"><span>Carte ${fc.i+1} / ${total}</span><span>${doneKnown} maîtrisée${doneKnown>1?'s':''} dans ce paquet</span></div>
+    <div class="progress"><i style="width:${100*fc.i/total}%"></i></div>
+    <div class="flip${fc.flipped?' on':''}" id="flip" tabindex="0" aria-label="Carte : cliquer pour retourner">
+      <div class="flip-inner">
+        <div class="face front card">
+          <div><span class="tag">${esc(c.theme)}</span> <span class="tag" style="background:var(--surface-2);color:var(--muted)">${esc(c.label)}</span></div>
+          <div class="body"><div class="q">${esc(c.front)}</div>
+          ${c.opts ? '<ul>'+c.opts.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ul>' : ''}</div>
+          <div class="tap">Clique ou <kbd>Espace</kbd> pour voir la réponse</div>
+        </div>
+        <div class="face back card">
+          <div><span class="tag" style="background:var(--ok-soft);color:var(--ok)">Réponse</span></div>
+          <div class="body">
+            <div class="answer">${c.raw ? c.answer.split('<br>').map(esc).join('<br>') : esc(c.answer)}</div>
+            ${c.ex ? '<div class="ex">'+esc(c.ex)+'</div>' : ''}
+            ${c.src ? '<div class="src">📖 '+esc(c.src)+'</div>' : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="prev"${fc.i?'':' disabled'}>← Précédente</button>
+      <span class="spacer"></span>
+      <button class="btn bad" id="no">À revoir</button>
+      <button class="btn ok" id="yes">Je savais ✓</button>
+    </div>
+    <p class="hint"><kbd>Espace</kbd> retourner · <kbd>→</kbd> je savais · <kbd>←</kbd> à revoir · <kbd>Retour</kbd> précédente</p>`;
+  bindToolbar();
+  $('#flip').onclick = flip;
+  $('#prev').onclick = () => { fc.i--; fc.flipped=false; render(); };
+  $('#yes').onclick = () => mark(true);
+  $('#no').onclick = () => mark(false);
+}
+function flip(){ fc.flipped = !fc.flipped; $('#flip')?.classList.toggle('on', fc.flipped); }
+function mark(ok){
+  const known = store.get('known', {}); const c = fc.cards[fc.i];
+  if (ok) known[c.key] = 1; else delete known[c.key];
+  store.set('known', known); fc.i++; fc.flipped=false; render();
+}
+function bindToolbar(){
+  $('#deck').onchange = e => { store.set('deck', e.target.value); newDeck(); render(); };
+  $('#onlyReview').onchange = e => { store.set('onlyReview', e.target.checked); newDeck(); render(); };
+  $('#reshuffle').onclick = () => { store.set('shuffle', true); newDeck(); render(); };
+  $('#reset').onclick = () => { if (confirm('Effacer ta progression sur les flashcards ?')) { store.set('known', {}); store.set('onlyReview', false); newDeck(); render(); } };
+}
+
+// ================= QUIZ =================
+let qz = null;
+function newQuiz(order){
+  const errs = store.get('errors', []);
+  let qs = order==='errors' ? D.questions.filter(q => errs.includes(q.id)) : D.questions.slice();
+  if (order !== 'linear') qs = shuffle(qs);
+  qz = { qs, i:0, sel:[], matchSel:{}, checked:false, score:0, wrong:[], order };
+}
+function renderQuiz(){
+  if (!qz) newQuiz(store.get('qorder','shuffle'));
+  const app = $('#app');
+  const total = qz.qs.length;
+  if (qz.i >= total){
+    store.set('errors', qz.wrong);
+    const best = Math.max(store.get('best',0), qz.order==='errors' ? 0 : Math.round(20*qz.score/total*10)/10);
+    if (qz.order!=='errors') store.set('best', best);
+    app.innerHTML = `<div class="card center">
+      <h2 style="margin-top:0">Résultat : ${qz.score} / ${total}</h2>
+      <div class="stats"><div class="stat"><b>${Math.round(20*qz.score/total*10)/10}/20</b><span>note</span></div>
+      <div class="stat"><b>${qz.wrong.length}</b><span>erreur${qz.wrong.length>1?'s':''}</span></div>
+      <div class="stat"><b>${best}/20</b><span>meilleure note</span></div></div>
+      ${qz.wrong.length ? '<p>À retravailler : questions '+qz.wrong.sort((a,b)=>a-b).join(', ')+'</p>' : '<p>Sans faute 👏</p>'}
+      <div class="actions" style="justify-content:center">
+        <button class="btn" id="restart">Nouveau quiz</button>
+        <button class="btn primary" id="errs"${qz.wrong.length?'':' disabled'}>Refaire mes erreurs</button>
+      </div></div>`;
+    $('#restart').onclick = () => { newQuiz(store.get('qorder','shuffle')); render(); };
+    $('#errs').onclick = () => { newQuiz('errors'); render(); };
+    return;
+  }
+  const q = qz.qs[qz.i];
+  const multi = q.answer.length > 1 && q.type !== 'match';
+  let body;
+  if (q.type === 'match'){
+    body = '<div class="match">' + q.items.map(it => {
+      const v = qz.matchSel[it[0]] || '';
+      const cls = qz.checked ? (v===it[2] ? ' right' : ' wrong') : '';
+      return `<div class="row${cls}"><div><b>${it[0]})</b> ${esc(it[1])}</div>
+        <select data-k="${it[0]}"${qz.checked?' disabled':''}><option value="">— choisir —</option>${q.choices.map(c=>`<option${c===v?' selected':''}>${c}</option>`).join('')}</select>
+        ${qz.checked && v!==it[2] ? `<div class="fix">✔ ${it[2]} : ${esc(it[3])}</div>` : ''}</div>`;
+    }).join('') + '</div>';
+  } else {
+    body = '<div class="opts">' + q.options.map(([l,t]) => {
+      let cls = '';
+      if (qz.checked){ if (q.answer.includes(l)) cls=' right'; else if (qz.sel.includes(l)) cls=' wrong'; }
+      else if (qz.sel.includes(l)) cls=' sel';
+      return `<button class="opt${cls}" data-l="${l}"${qz.checked?' disabled':''}><span class="l">${l}</span><span>${esc(t)}</span></button>`;
+    }).join('') + '</div>';
+  }
+  let fb = '';
+  if (qz.checked){
+    const ok = isRight(q);
+    fb = `<div class="feedback"><b class="${ok?'good':'bad'}">${ok?'✔ Bonne réponse':'✘ Mauvaise réponse, la bonne réponse est '+(q.type==='match'?q.answer.join(', '):q.answer.join(' et '))}</b><br>${esc(q.explain)}<span class="src">📖 ${esc(q.source)}</span></div>`;
+  }
+  const canCheck = q.type==='match' ? q.items.every(it => qz.matchSel[it[0]]) : (multi ? qz.sel.length===q.answer.length : qz.sel.length===1);
+  app.innerHTML = `
+    <div class="toolbar">
+      <select id="qorder" aria-label="Ordre">
+        <option value="shuffle"${qz.order==='shuffle'?' selected':''}>Ordre aléatoire</option>
+        <option value="linear"${qz.order==='linear'?' selected':''}>Ordre de l'examen (1 → 25)</option>
+        ${qz.order==='errors'?'<option value="errors" selected>Mes erreurs</option>':''}
+      </select>
+      <span class="spacer"></span><span class="tag">Score : ${qz.score} / ${qz.i + (qz.checked?1:0)}</span>
+    </div>
+    <div class="meta"><span>Question ${qz.i+1} / ${total}</span><span>n° ${q.id} de l'examen</span></div>
+    <div class="progress"><i style="width:${100*qz.i/total}%"></i></div>
+    <div class="card">
+      <span class="tag">${esc(q.theme)}</span>${multi?' <span class="tag" style="background:var(--surface-2);color:var(--warn)">'+q.answer.length+' réponses</span>':''}
+      <div class="q">${esc(q.q)}</div>
+      ${body}${fb}
+      <div class="actions">
+        ${qz.checked ? `<button class="btn primary" id="next">${qz.i+1<total?'Question suivante →':'Voir le résultat'}</button>`
+                     : `<button class="btn primary" id="check"${canCheck?'':' disabled'}>Valider</button>`}
+      </div>
+    </div>
+    <p class="hint"><kbd>A</kbd>–<kbd>E</kbd> choisir · <kbd>Entrée</kbd> valider / suivante</p>`;
+  $('#qorder').onchange = e => { if (e.target.value!=='errors') store.set('qorder', e.target.value); newQuiz(e.target.value); render(); };
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(b.dataset.l));
+  app.querySelectorAll('.match select').forEach(s => s.onchange = () => { qz.matchSel[s.dataset.k] = s.value; render(); });
+  $('#check') && ($('#check').onclick = check);
+  $('#next') && ($('#next').onclick = next);
+}
+function pick(l){
+  const q = qz.qs[qz.i]; if (qz.checked || q.type==='match' || !q.options.some(o=>o[0]===l)) return;
+  if (q.answer.length > 1){ qz.sel = qz.sel.includes(l) ? qz.sel.filter(x=>x!==l) : (qz.sel.length < q.answer.length ? qz.sel.concat(l) : qz.sel); }
+  else qz.sel = [l];
+  render();
+}
+function isRight(q){
+  if (q.type==='match') return q.items.every(it => qz.matchSel[it[0]]===it[2]);
+  return qz.sel.length===q.answer.length && q.answer.every(a => qz.sel.includes(a));
+}
+function check(){
+  const q = qz.qs[qz.i];
+  qz.checked = true;
+  if (isRight(q)) qz.score++; else qz.wrong.push(q.id);
+  render();
+}
+function next(){ qz.i++; qz.sel=[]; qz.matchSel={}; qz.checked=false; render(); window.scrollTo({top:0}); }
+
+// ================= LIST =================
+function renderList(){
+  $('#app').innerHTML = '<div class="list">' + D.questions.map(q => {
+    const ans = q.type==='match'
+      ? q.items.map(it => `<div><b>${it[0]})</b> ${esc(it[1])} → <b style="color:var(--ok)">${it[2]}</b></div>`).join('')
+      : q.answer.map(l => `<div class="answer">${l}. ${esc(q.options.find(o=>o[0]===l)[1])}</div>`).join('');
+    return `<div class="card"><span class="tag">Q${q.id} · ${esc(q.theme)}</span><div class="q">${esc(q.q)}</div>${ans}<div class="ex" style="margin-top:6px">${esc(q.explain)}</div></div>`;
+  }).join('') + '</div>';
+}
+
+// ---- Keyboard ----
+document.addEventListener('keydown', e => {
+  if (e.target.tagName==='SELECT' || e.target.tagName==='INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (mode==='cards' && fc && fc.i < fc.cards.length){
+    if (e.key===' '){ e.preventDefault(); flip(); }
+    else if (e.key==='ArrowRight') mark(true);
+    else if (e.key==='ArrowLeft') mark(false);
+    else if (e.key==='Backspace' && fc.i){ fc.i--; fc.flipped=false; render(); }
+  } else if (mode==='quiz' && qz && qz.i < qz.qs.length){
+    const k = e.key.toUpperCase();
+    if (/^[A-E]$/.test(k)) pick(k);
+    else if (e.key==='Enter'){ e.preventDefault(); if (qz.checked) next(); else if ($('#check') && !$('#check').disabled) check(); }
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
